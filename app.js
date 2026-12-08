@@ -606,7 +606,7 @@
     if (!cloudConfigured()) {
       loginForm.hidden = true;
       signOutButton.hidden = true;
-      setSyncText('Синхронизация не подключена');
+      setSyncText('Пока хранится на этом устройстве');
       return;
     }
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
@@ -859,6 +859,10 @@
   refreshDay();
   initCloud();
   window.setInterval(() => {
+    setTodayAndAge();
+    dateInput.max = todayKey();
+    document.getElementById('next-day').disabled = selectedDate >= todayKey();
+    renderHistory();
     if (state.sleeps.some((sleep) => sleep.start && !sleep.end) && selectedDate === todayKey()) renderSleeps();
   }, 60000);
 })();
