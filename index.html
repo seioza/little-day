@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FBF6EF">
-  <meta name="description" content="Маленький день — шесть бодрствований с мягкими играми, паузами и тишиной для малышки 3,5 месяца.">
+  <meta name="description" content="Семейный дневник малыша: бодрствования, сон и любимые стишки.">
   <title>Маленький день — занятия для малышки</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='14' fill='%23F3DFA4'/%3E%3Cg stroke='%23C97C63' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 6v8M32 50v8M6 32h8M50 32h8M14 14l6 6M44 44l6 6M50 14l-6 6M20 44l-6 6'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,87 +31,67 @@
       </svg>
       <span>маленький день</span>
     </a>
-    <div class="topbar-note">для мамы и малышки</div>
+    <div class="sync-panel" id="sync-panel" aria-live="polite">
+      <span class="sync-status" id="sync-status">Сохранение на этом устройстве</span>
+      <form class="login-form" id="login-form" hidden>
+        <label class="sr-only" for="login-email">Электронная почта родителя</label>
+        <input id="login-email" type="email" autocomplete="email" placeholder="Ваша почта" required>
+        <button type="submit">Войти</button>
+      </form>
+      <button class="sign-out" id="sign-out" type="button" hidden>Выйти</button>
+    </div>
   </header>
 
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">3,5 месяца · нежный ритм дня</p>
-        <h1>Наш день<br><span class="script">с большой любовью</span></h1>
-        <p class="lead">Шесть бодрствований с играми, паузами и тишиной. Выбирайте то, что подходит настроению малышки, и не спешите выполнять всё.</p>
-        <div class="hero-meta">
-          <span class="chip">🌿 3–5 занятий</span>
-          <span class="chip">🕊️ без спешки</span>
-          <span class="chip">🤍 по настроению</span>
-        </div>
-        <p class="today">Сегодня · <span id="today"></span></p>
-      </div>
-
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-card">
-          <svg viewBox="0 0 460 460" role="img" aria-label="Игрушечный мобиль с облаком, звездой и месяцем">
-            <defs>
-              <linearGradient id="blobGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#FCE8DE"/>
-                <stop offset="1" stop-color="#F7EFE2"/>
-              </linearGradient>
-              <linearGradient id="sunGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#F7E8B5"/>
-                <stop offset="1" stop-color="#F1D98E"/>
-              </linearGradient>
-            </defs>
-            <path class="art-blob" d="M230 28 C332 28 424 104 424 224 C424 348 342 432 224 432 C106 432 36 350 36 226 C36 104 128 28 230 28Z" fill="url(#blobGrad)"/>
-            <path class="art-blob-2" d="M330 80 C390 70 430 120 418 174 C406 228 356 246 316 214 C276 182 270 90 330 80Z" fill="#F0EAF8" opacity=".75"/>
-            <circle class="art-sun" cx="360" cy="96" r="33" fill="url(#sunGrad)"/>
-            <g class="sun-rays" stroke="#E3C98D" stroke-width="3.5" stroke-linecap="round" opacity=".85">
-              <path d="M360 48v-12"/>
-              <path d="M360 144v12"/>
-              <path d="M312 96h-12"/>
-              <path d="M408 96h12"/>
-              <path d="M326 62l-8-8"/>
-              <path d="M394 130l8 8"/>
-              <path d="M394 62l8-8"/>
-              <path d="M326 130l-8 8"/>
-            </g>
-            <path class="arch" d="M80 330 Q230 80 380 330" fill="none" stroke="#C9A58F" stroke-width="3.5" stroke-linecap="round"/>
-            <g class="hanging hanging-cloud">
-              <path d="M145 245v48" stroke="#C9A58F" stroke-width="2" stroke-linecap="round"/>
-              <g class="cloud">
-                <circle cx="128" cy="311" r="14" fill="#FFFDF8"/>
-                <circle cx="145" cy="303" r="20" fill="#FFFDF8"/>
-                <circle cx="164" cy="311" r="13" fill="#FFFDF8"/>
-                <rect x="128" y="307" width="36" height="17" rx="8.5" fill="#FFFDF8"/>
-              </g>
-            </g>
-            <g class="hanging hanging-star">
-              <path d="M230 205v70" stroke="#C9A58F" stroke-width="2" stroke-linecap="round"/>
-              <path d="M230 277l6.2 13.8 15 1.4-11.3 10 3.3 14.8-13.2-7.7-13.2 7.7 3.3-14.8-11.3-10 15-1.4z" fill="#F3DFA4" stroke="#E3C98D" stroke-width="2" stroke-linejoin="round"/>
-            </g>
-            <g class="hanging hanging-moon">
-              <path d="M315 245v52" stroke="#C9A58F" stroke-width="2" stroke-linecap="round"/>
-              <path d="M326 294a23 23 0 1 0 0 44 18 18 0 1 1 0-44z" fill="#D7CBE8"/>
-            </g>
-            <g class="sparkles" fill="#C9A58F" opacity=".7">
-              <circle cx="92" cy="150" r="3"/>
-              <circle cx="390" cy="240" r="3"/>
-              <circle cx="120" cy="370" r="3"/>
-              <circle cx="350" cy="380" r="3"/>
-              <path d="M300 140l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
-            </g>
-            <ellipse class="blanket" cx="230" cy="392" rx="146" ry="24" fill="#E8F0E4"/>
-            <path d="M104 390q38-16 76 0t76 0 76 0" fill="none" stroke="#BFD3BC" stroke-width="4" stroke-linecap="round" opacity=".9"/>
-            <circle cx="230" cy="360" r="8" fill="#F3DFA4" opacity=".8"/>
-            <path d="M214 366q16 10 32 0" fill="none" stroke="#C9A58F" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
-          </svg>
-        </div>
+        <h1>Наш день</h1>
+        <p class="today"><span id="today"></span></p>
+        <details class="hero-details">
+          <summary>Подробнее</summary>
+          <div class="details-content">
+            <p class="age-line">Дочке <strong id="baby-age"></strong></p>
+            <p class="lead">Здесь собраны идеи на день: игры, прогулки, стишки и тихие паузы. Необязательно успевать всё — выбирайте то, что сейчас нравится малышке.</p>
+            <div class="hero-meta">
+              <span class="chip">🌿 Несколько занятий за раз</span>
+              <span class="chip">🕊️ В своём темпе</span>
+              <span class="chip">🤍 По настроению</span>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
-    <div class="howto">
-      <span aria-hidden="true">🌼</span>
-      <p>Выберите <strong>3–5 занятий</strong> и чередуйте активное со спокойным. Если малышка устала — просто сделайте паузу.</p>
-    </div>
+    <section class="day-tools" aria-label="Выбор дня">
+      <div class="day-picker">
+        <button class="day-arrow" id="previous-day" type="button" aria-label="Предыдущий день">←</button>
+        <label class="selected-day-label" for="day-picker">
+          <span class="day-picker-caption">Дневник за день</span>
+          <input id="day-picker" type="date">
+        </label>
+        <button class="day-arrow" id="next-day" type="button" aria-label="Следующий день">→</button>
+        <button class="today-button" id="go-today" type="button">Сегодня</button>
+      </div>
+      <details class="history-details">
+        <summary id="history-summary">История дней</summary>
+        <div class="history-list" id="history-list"></div>
+      </details>
+    </section>
+
+    <section class="sleep-module" aria-labelledby="sleep-title">
+      <div class="sleep-heading">
+        <div>
+          <p class="eyebrow">Отдых</p>
+          <h2 id="sleep-title">Сон за день</h2>
+        </div>
+        <div class="sleep-total-box">
+          <span class="sleep-total-label">Всего</span>
+          <strong id="sleep-total">0 ч 00 мин</strong>
+        </div>
+      </div>
+      <div class="sleep-list" id="sleep-list"></div>
+      <button class="add-sleep" id="add-sleep" type="button">＋ Добавить сон</button>
+    </section>
 
     <div class="tabs-sticky">
       <div class="tabs" id="tabs" role="tablist" aria-label="Бодрствования" aria-orientation="horizontal"></div>
@@ -153,13 +133,41 @@
   </main>
 
   <footer class="footer">
-    <p>Сделано с любовью для мамы и малышки · 3,5 месяца</p>
-    <button class="reset" id="reset" type="button">Начать день заново</button>
+    <p>Пусть ваш день будет таким, каким он нужен вам обеим 🤍</p>
+    <button class="reset" id="reset" type="button">Снять отметки за день</button>
   </footer>
   <p class="disclaimer">Это не медицинские рекомендации. Ориентируйтесь на самочувствие малышки и советы вашего педиатра.</p>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <dialog class="text-editor" id="text-editor" aria-labelledby="text-editor-title">
+    <form method="dialog" class="editor-form" id="editor-form">
+      <div class="editor-heading">
+        <div>
+          <p class="eyebrow">Ваши слова</p>
+          <h2 id="text-editor-title">Текст потешки</h2>
+        </div>
+        <button class="editor-close" type="button" id="editor-close" aria-label="Закрыть">×</button>
+      </div>
+      <label class="editor-label" for="variant-choice">Выберите вариант</label>
+      <select id="variant-choice"></select>
+      <label class="editor-label" for="variant-name">Название</label>
+      <input id="variant-name" type="text" maxlength="60" required>
+      <label class="editor-label" for="variant-text">Текст (каждая строка — с новой строки)</label>
+      <textarea id="variant-text" rows="8" required></textarea>
+      <div class="editor-actions">
+        <button class="editor-secondary" type="button" id="add-variant">＋ Новый вариант</button>
+        <button class="editor-delete" type="button" id="delete-variant">Удалить вариант</button>
+      </div>
+      <div class="editor-footer">
+        <button class="editor-secondary" type="button" id="editor-cancel">Отмена</button>
+        <button class="editor-save" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="vendor/supabase.min.js"></script>
+  <script src="supabase-config.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
