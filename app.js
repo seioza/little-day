@@ -32,6 +32,7 @@
   let supabaseClient = null;
   let currentUser = null;
   let cloudReady = false;
+  let syncingUserId = null;
   let syncTimer = null;
 
   function localDateKey(date) {
@@ -617,7 +618,7 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
     supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_OUT') {
+      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'SIGNED_OUT') {
         setCloudUser(session && session.user);
       }
     });
@@ -630,7 +631,9 @@
   }
 
   async function syncFromCloud() {
-    if (!supabaseClient || !currentUser) return;
+    if (!supabaseClient || !currentUser || syncingUserId === currentUser.id) return;
+    const userId = currentUser.id;
+    syncingUserId = userId;
     cloudReady = false;
     setSyncText('Загружаем дневник…');
     const [daysResult, settingsResult] = await Promise.all([
@@ -638,7 +641,12 @@
       supabaseClient.from('family_settings').select('payload,updated_at').eq('id', 'shared').maybeSingle()
     ]);
     if (daysResult.error || settingsResult.error) {
+      syncingUserId = null;
       setSyncText('Не получилось открыть общий дневник. Проверьте доступ и настройки.');
+      return;
+    }
+    if (!currentUser || currentUser.id !== userId) {
+      syncingUserId = null;
       return;
     }
 
@@ -675,6 +683,7 @@
     if (datedRecords.length && datedRecords[0] < store.startDate) store.startDate = datedRecords[0];
     saveLocal();
     cloudReady = true;
+    syncingUserId = null;
     if (selectedDate > todayKey()) selectedDate = todayKey();
     state = ensureDay(selectedDate);
     refreshDay();
