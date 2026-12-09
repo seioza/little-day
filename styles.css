@@ -1371,38 +1371,49 @@ h1 .script {
 .text-tools {
   display: flex;
   align-items: center;
-  gap: 7px;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 13px;
 }
 
-.variant-select,
+.next-variant,
 .edit-text {
   min-height: 32px;
   border: 1px solid rgba(69, 59, 54, .10);
   border-radius: 999px;
-  background: rgba(255, 253, 248, .78);
-  color: #6e6058;
   font: inherit;
   font-size: .7rem;
   font-weight: 800;
+  cursor: pointer;
 }
 
-.variant-select {
-  max-width: min(220px, 65%);
-  padding: 5px 25px 5px 10px;
+.next-variant {
+  padding: 5px 11px;
+  border-color: var(--theme-line);
+  background: var(--theme-soft);
+  color: var(--theme-ink);
 }
 
 .edit-text {
   padding: 5px 11px;
-  cursor: pointer;
+  background: rgba(255, 253, 248, .78);
+  color: #6e6058;
 }
 
+.next-variant:hover,
 .edit-text:hover {
   background: #fff;
   border-color: rgba(201, 124, 99, .32);
 }
 
-.variant-select:focus-visible,
+.variant-count {
+  margin-left: auto;
+  color: #9a8b82;
+  font-size: .66rem;
+  font-weight: 800;
+}
+
+.next-variant:focus-visible,
 .edit-text:focus-visible,
 .sleep-times .time-part:focus-visible,
 .login-form input:focus-visible {
