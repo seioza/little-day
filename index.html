@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Comfortaa:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=diary-5">
+  <link rel="stylesheet" href="styles.css?v=diary-6">
 </head>
 <body>
   <div class="bg" aria-hidden="true">
@@ -76,6 +76,36 @@
         <summary id="history-summary">История дней</summary>
         <div class="history-list" id="history-list"></div>
       </details>
+    </section>
+
+    <section class="day-dashboard" aria-labelledby="dashboard-title">
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">Сводка дня</p>
+          <h2 id="dashboard-title">Сон и бодрствование</h2>
+        </div>
+        <span class="dashboard-date" id="dashboard-date"></span>
+      </div>
+      <div class="dashboard-boundaries">
+        <div id="day-start-control"></div>
+        <div id="day-end-control"></div>
+        <p class="dashboard-hint">Укажите, когда дочка проснулась и когда начался ночной сон — тогда посчитаю бодрствование за весь день.</p>
+      </div>
+      <div class="dashboard-stats">
+        <div class="dashboard-stat sleep-stat">
+          <span>Сон по записям</span>
+          <strong id="dashboard-sleep">0 ч 00 мин</strong>
+        </div>
+        <div class="dashboard-stat awake-stat">
+          <span>Бодрствование</span>
+          <strong id="dashboard-awake">—</strong>
+        </div>
+        <div class="dashboard-stat naps-stat">
+          <span>Снов</span>
+          <strong id="dashboard-nap-count">0</strong>
+        </div>
+      </div>
+      <div class="day-timeline" id="day-timeline"></div>
     </section>
 
     <section class="sleep-module" aria-labelledby="sleep-title">
@@ -166,9 +196,9 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.min.js?v=diary-5"></script>
-  <script src="supabase-config.js?v=diary-5"></script>
-  <script src="data.js?v=diary-5"></script>
-  <script src="app.js?v=diary-5"></script>
+  <script src="vendor/supabase.min.js?v=diary-6"></script>
+  <script src="supabase-config.js?v=diary-6"></script>
+  <script src="data.js?v=diary-6"></script>
+  <script src="app.js?v=diary-6"></script>
 </body>
 </html>
