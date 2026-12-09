@@ -544,6 +544,172 @@ h1 .script {
 
 /* ---------- sleep diary ---------- */
 
+.day-dashboard {
+  margin: 0 0 16px;
+  padding: 20px 21px 17px;
+  border: 1px solid rgba(125, 146, 165, .16);
+  border-radius: 23px;
+  background:
+    radial-gradient(440px 180px at 100% 0%, rgba(226, 218, 241, .48), transparent 72%),
+    rgba(255, 253, 248, .82);
+  box-shadow: 0 16px 38px -32px rgba(90, 67, 54, .58);
+}
+
+.dashboard-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-heading h2 {
+  margin: 2px 0 0;
+  font-family: 'Comfortaa', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+
+.dashboard-date {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .7);
+  color: var(--muted);
+  font-size: .73rem;
+  font-weight: 800;
+}
+
+.dashboard-boundaries {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .58);
+}
+
+.dashboard-hint {
+  flex: 1 1 230px;
+  align-self: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.45;
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.dashboard-stat {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(69, 59, 54, .06);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .68);
+}
+
+.dashboard-stat > span {
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.dashboard-stat strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sleep-stat strong { color: #65527f; }
+.awake-stat strong { color: #557455; }
+.naps-stat strong { color: #9a6b55; }
+
+.day-timeline {
+  margin-top: 14px;
+}
+
+.timeline-prompt {
+  margin: 0;
+  color: #97877e;
+  font-size: .74rem;
+  text-align: center;
+}
+
+.timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: #9a8b82;
+  font-size: .64rem;
+  font-weight: 800;
+}
+
+.timeline-track {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  overflow: hidden;
+  border: 1px solid rgba(69, 59, 54, .08);
+  border-radius: 11px;
+  background: #e8f0e4;
+}
+
+.timeline-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2px;
+  overflow: hidden;
+  color: #5b514a;
+  font-size: .66rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.timeline-segment.is-awake {
+  background: linear-gradient(90deg, #e8f0e4, #dcebd8);
+}
+
+.timeline-segment.is-sleep {
+  background: linear-gradient(135deg, #dfd4ef, #cfc1e4);
+  color: #514266;
+}
+
+.timeline-legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 8px;
+  color: #8b7c73;
+  font-size: .66rem;
+  font-weight: 700;
+}
+
+.timeline-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.legend-swatch.is-sleep { background: #cfc1e4; }
+.legend-swatch.is-awake { background: #dcebd8; }
+
 .sleep-module {
   margin: 0 0 24px;
   padding: 19px 21px;
@@ -651,24 +817,75 @@ h1 .script {
   margin-top: 9px;
 }
 
-.sleep-times label {
+.time-group {
   display: grid;
-  gap: 3px;
-  color: var(--muted);
-  font-size: .68rem;
-  font-weight: 700;
+  min-width: 0;
+  gap: 4px;
 }
 
-.sleep-times input {
-  width: 116px;
+.time-label {
+  color: var(--muted);
+  font-size: .66rem;
+  font-weight: 800;
+}
+
+.time-selects {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.time-part {
+  width: 65px;
   min-height: 36px;
-  padding: 5px 9px;
+  padding: 5px 7px;
   border: 1px solid rgba(69, 59, 54, .12);
   border-radius: 10px;
   background: #fffdf8;
   color: var(--ink);
   font: inherit;
   font-size: .83rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.time-part:focus-visible {
+  outline: 3px solid rgba(201, 124, 99, .32);
+  outline-offset: 2px;
+}
+
+.time-colon {
+  color: #a2948b;
+  font-weight: 900;
+}
+
+.time-clear,
+.time-now {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a2948b;
+  font: inherit;
+  font-size: .7rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.time-now {
+  padding-inline: 5px;
+  color: #5d7957;
+  white-space: nowrap;
+}
+
+.time-clear:hover,
+.time-now:hover {
+  background: #f3efe9;
+  color: var(--ink);
 }
 
 .sleep-dash {
@@ -1165,7 +1382,7 @@ h1 .script {
 
 .variant-select:focus-visible,
 .edit-text:focus-visible,
-.sleep-times input:focus-visible,
+.sleep-times .time-part:focus-visible,
 .login-form input:focus-visible {
   outline: 3px solid rgba(201, 124, 99, .35);
   outline-offset: 2px;
@@ -1647,6 +1864,42 @@ h1 .script {
     border-radius: 19px;
   }
 
+  .day-dashboard {
+    padding: 16px 14px;
+    border-radius: 19px;
+  }
+
+  .dashboard-heading h2 {
+    font-size: 1.15rem;
+  }
+
+  .dashboard-boundaries {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .dashboard-stats {
+    gap: 6px;
+  }
+
+  .dashboard-stat {
+    padding: 9px 8px;
+  }
+
+  .dashboard-stat > span {
+    font-size: .61rem;
+  }
+
+  .dashboard-stat strong {
+    font-size: .82rem;
+  }
+
+  .timeline-segment {
+    font-size: .58rem;
+  }
+
   .sleep-heading h2 {
     font-size: 1.18rem;
   }
@@ -1655,8 +1908,29 @@ h1 .script {
     grid-template-columns: 1fr;
   }
 
-  .sleep-times input {
-    width: min(125px, 34vw);
+  .sleep-times {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .sleep-times .time-group {
+    min-width: 0;
+  }
+
+  .sleep-times .time-part {
+    width: 52px;
+    padding-inline: 3px;
+    font-size: .76rem;
+  }
+
+  .sleep-times .time-clear,
+  .sleep-times .time-now {
+    display: none;
+  }
+
+  .sleep-dash {
+    display: none;
   }
 
   .tabs-sticky {
