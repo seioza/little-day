@@ -382,14 +382,23 @@ h1 .script {
   padding: 0 15px 15px;
 }
 
-.age-line {
-  margin: 0 0 7px;
-  color: #806b5e;
-  font-size: .85rem;
+.age-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: -7px 0 14px;
+  padding: 6px 11px;
+  border: 1px solid rgba(120, 150, 115, .16);
+  border-radius: 999px;
+  background: rgba(232, 240, 228, .78);
+  color: #557455;
+  font-size: .8rem;
+  font-weight: 700;
 }
 
-.age-line strong {
-  color: var(--ink);
+.age-top strong {
+  color: #405d3e;
+  font-weight: 900;
 }
 
 .details-content .lead {
@@ -404,6 +413,19 @@ h1 .script {
 .details-content .chip {
   padding: 6px 10px;
   font-size: .72rem;
+}
+
+.reference-note {
+  margin: 13px 0 0;
+  color: #96877e;
+  font-size: .7rem;
+  line-height: 1.5;
+}
+
+.reference-note a {
+  color: #8a6655;
+  text-decoration-color: rgba(138, 102, 85, .35);
+  text-underline-offset: 2px;
 }
 
 /* ---------- date history ---------- */
