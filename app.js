@@ -306,12 +306,19 @@
     let monthDate = new Date(BIRTH_DATE.getFullYear(), BIRTH_DATE.getMonth() + months, BIRTH_DATE.getDate());
     if (now < monthDate) {
       months -= 1;
-      monthDate = new Date(BIRTH_DATE.getFullYear(), BIRTH_DATE.getMonth() + months, BIRTH_DATE.getDate());
     }
-    const days = Math.max(0, Math.floor((now - monthDate) / 86400000));
-    const monthWord = months % 10 === 1 && months % 100 !== 11 ? 'месяц' : (months % 10 >= 2 && months % 10 <= 4 && (months % 100 < 12 || months % 100 > 14) ? 'месяца' : 'месяцев');
-    const dayWord = days % 10 === 1 && days % 100 !== 11 ? 'день' : (days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? 'дня' : 'дней');
-    ageEl.textContent = days ? `${months} ${monthWord} и ${days} ${dayWord}` : `${months} ${monthWord}`;
+    if (months < 12) {
+      ageEl.textContent = `${Math.max(0, months)} ${pluralWord(Math.max(0, months), 'месяц', 'месяца', 'месяцев')}`;
+      return;
+    }
+
+    const years = Math.floor(months / 12);
+    const remainingMonths = months % 12;
+    const yearText = `${years} ${pluralWord(years, 'год', 'года', 'лет')}`;
+    const monthText = remainingMonths
+      ? ` и ${remainingMonths} ${pluralWord(remainingMonths, 'месяц', 'месяца', 'месяцев')}`
+      : '';
+    ageEl.textContent = `${yearText}${monthText}`;
   }
 
   function showToast(message) {
