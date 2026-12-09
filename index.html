@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Comfortaa:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=diary-6">
+  <link rel="stylesheet" href="styles.css?v=diary-8">
 </head>
 <body>
   <div class="bg" aria-hidden="true">
@@ -47,16 +47,17 @@
       <div class="hero-copy">
         <h1>Наш день</h1>
         <p class="today"><span id="today"></span></p>
+        <p class="age-top"><span aria-hidden="true">🌿</span> Дочке <strong id="baby-age"></strong></p>
         <details class="hero-details">
           <summary>Подробнее</summary>
           <div class="details-content">
-            <p class="age-line">Дочке <strong id="baby-age"></strong></p>
-            <p class="lead">Здесь собраны идеи на день: игры, прогулки, стишки и тихие паузы. Необязательно успевать всё — выбирайте то, что сейчас нравится малышке.</p>
+            <p class="lead">Шесть вкладок — это идеи, а не расписание. За одно бодрствование можно выбрать всего пару занятий, а если дочка устала — спокойно остановиться.</p>
             <div class="hero-meta">
               <span class="chip">🌿 Несколько занятий за раз</span>
               <span class="chip">🕊️ В своём темпе</span>
               <span class="chip">🤍 По настроению</span>
             </div>
+            <p class="reference-note">Идеи сформулированы своими словами. В качестве ориентира — открытые материалы врача-неонатолога <a href="https://www.youtube.com/@vladikchenchak/videos" target="_blank" rel="noopener noreferrer">Владислава Ченчака</a> и рекомендации <a href="https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/back-to-sleep-tummy-to-play.aspx" target="_blank" rel="noopener noreferrer">Американской академии педиатрии</a> по игре на животе и безопасному сну.</p>
           </div>
         </details>
       </div>
@@ -196,9 +197,9 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.min.js?v=diary-6"></script>
-  <script src="supabase-config.js?v=diary-6"></script>
-  <script src="data.js?v=diary-6"></script>
-  <script src="app.js?v=diary-6"></script>
+  <script src="vendor/supabase.min.js?v=diary-8"></script>
+  <script src="supabase-config.js?v=diary-8"></script>
+  <script src="data.js?v=diary-8"></script>
+  <script src="app.js?v=diary-8"></script>
 </body>
 </html>
