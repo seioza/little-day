@@ -82,7 +82,14 @@
   }
 
   function defaultDayRecord() {
-    return { checked: {}, sleeps: [], variantSelections: {}, updatedAt: new Date(0).toISOString() };
+    return {
+      checked: {},
+      sleeps: [],
+      variantSelections: {},
+      dayStart: '',
+      dayEnd: '',
+      updatedAt: new Date(0).toISOString()
+    };
   }
 
   function normalizeDayRecord(value) {
@@ -91,6 +98,8 @@
       checked: record.checked && typeof record.checked === 'object' ? record.checked : {},
       sleeps: Array.isArray(record.sleeps) ? record.sleeps : [],
       variantSelections: record.variantSelections && typeof record.variantSelections === 'object' ? record.variantSelections : {},
+      dayStart: record.dayStart || '',
+      dayEnd: record.dayEnd || '',
       updatedAt: record.updatedAt || new Date(0).toISOString()
     };
   }
@@ -385,6 +394,8 @@
     render();
     applyState();
     renderSleeps();
+    renderDashboardControls();
+    updateDashboard();
     renderHistory();
     document.getElementById('previous-day').disabled = selectedDate <= store.startDate;
     document.getElementById('next-day').disabled = selectedDate >= todayKey();
@@ -453,6 +464,62 @@
     return `${hours} ч ${String(minutes).padStart(2, '0')} мин`;
   }
 
+  function timePickerMarkup(field, value, label) {
+    const minutes = parseTime(value);
+    const selectedHour = minutes === null ? '' : String(Math.floor(minutes / 60)).padStart(2, '0');
+    const selectedMinute = minutes === null ? '' : String(minutes % 60).padStart(2, '0');
+    const hours = Array.from({ length: 24 }, (_, hour) => {
+      const option = String(hour).padStart(2, '0');
+      return `<option value="${option}" ${option === selectedHour ? 'selected' : ''}>${option}</option>`;
+    }).join('');
+    const minuteOptions = Array.from({ length: 60 }, (_, minute) => {
+      const option = String(minute).padStart(2, '0');
+      return `<option value="${option}" ${option === selectedMinute ? 'selected' : ''}>${option}</option>`;
+    }).join('');
+    const nowButton = field === 'start'
+      ? '<button class="time-now" type="button">Сейчас</button>'
+      : '';
+    return `<div class="time-group" data-time-field="${escapeHtml(field)}">
+      <span class="time-label">${escapeHtml(label)}</span>
+      <div class="time-selects">
+        <select class="time-part time-hour" aria-label="${escapeHtml(label)} — часы">
+          <option value="" ${selectedHour === '' ? 'selected' : ''}>ч</option>${hours}
+        </select>
+        <span class="time-colon" aria-hidden="true">:</span>
+        <select class="time-part time-minute" aria-label="${escapeHtml(label)} — минуты">
+          <option value="" ${selectedMinute === '' ? 'selected' : ''}>мин</option>${minuteOptions}
+        </select>
+        ${nowButton}
+        <button class="time-clear" type="button" aria-label="Очистить время: ${escapeHtml(label)}" title="Очистить">×</button>
+      </div>
+    </div>`;
+  }
+
+  function readTimeGroup(group) {
+    const hour = group.querySelector('.time-hour').value;
+    const minute = group.querySelector('.time-minute').value;
+    return hour && minute ? `${hour}:${minute}` : '';
+  }
+
+  function updateTimeGroup(group) {
+    const value = readTimeGroup(group);
+    const sleepEntry = group.closest('.sleep-entry');
+    if (sleepEntry) {
+      const sleep = state.sleeps.find((item) => item.id === sleepEntry.dataset.sleepId);
+      if (sleep) sleep[group.dataset.timeField] = value;
+    } else {
+      state[group.dataset.timeField] = value;
+    }
+    markDayChanged();
+    updateSleepStats();
+    updateDashboard();
+  }
+
+  function clearTimeGroup(group) {
+    group.querySelectorAll('.time-part').forEach((select) => { select.value = ''; });
+    updateTimeGroup(group);
+  }
+
   function renderSleeps() {
     const sleeps = state.sleeps;
     document.getElementById('add-sleep').textContent = `＋ Сон ${sleeps.length + 1}`;
@@ -465,24 +532,112 @@
         return `<article class="sleep-entry" data-sleep-id="${escapeHtml(sleep.id)}">
           <div class="sleep-entry-title"><span class="sleep-number">${index + 1}</span><strong>Сон ${index + 1}</strong><span class="sleep-duration">${running ? `Идёт · ${formatDuration(elapsed)}` : formatDuration(elapsed)}</span></div>
           <div class="sleep-times">
-            <label>Начало<input class="sleep-start" type="time" value="${escapeHtml(sleep.start || '')}" aria-label="Время начала сна ${index + 1}"></label>
+            ${timePickerMarkup('start', sleep.start, `Сон ${index + 1}, начало`)}
             <span class="sleep-dash" aria-hidden="true">—</span>
-            <label>Конец<input class="sleep-end" type="time" value="${escapeHtml(sleep.end || '')}" aria-label="Время окончания сна ${index + 1}"></label>
+            ${timePickerMarkup('end', sleep.end, `Сон ${index + 1}, конец`)}
           </div>
           <div class="sleep-actions">${running ? '<button class="finish-sleep" type="button">Закончить сон сейчас</button>' : ''}<button class="delete-sleep" type="button" aria-label="Удалить сон ${index + 1}">Удалить</button></div>
         </article>`;
       }).join('');
     }
-    sleepTotalEl.textContent = formatDuration(sleeps.reduce((sum, sleep) => sum + durationMinutes(sleep), 0));
+    updateSleepStats();
   }
 
-  function saveSleepChange(entry) {
-    const sleep = state.sleeps.find((item) => item.id === entry.dataset.sleepId);
-    if (!sleep) return;
-    sleep.start = entry.querySelector('.sleep-start').value;
-    sleep.end = entry.querySelector('.sleep-end').value;
-    markDayChanged();
-    renderSleeps();
+  function updateSleepStats() {
+    const total = state.sleeps.reduce((sum, sleep) => sum + durationMinutes(sleep), 0);
+    sleepTotalEl.textContent = formatDuration(total);
+    sleepList.querySelectorAll('.sleep-entry').forEach((entry) => {
+      const sleep = state.sleeps.find((item) => item.id === entry.dataset.sleepId);
+      if (!sleep) return;
+      const running = Boolean(sleep.start && !sleep.end);
+      const duration = entry.querySelector('.sleep-duration');
+      if (duration) duration.textContent = running ? `Идёт · ${formatDuration(durationMinutes(sleep))}` : formatDuration(durationMinutes(sleep));
+      const actions = entry.querySelector('.sleep-actions');
+      const finish = actions && actions.querySelector('.finish-sleep');
+      if (running && actions && !finish) {
+        const button = document.createElement('button');
+        button.className = 'finish-sleep';
+        button.type = 'button';
+        button.textContent = 'Закончить сон сейчас';
+        actions.prepend(button);
+      } else if (!running && finish) {
+        finish.remove();
+      }
+    });
+  }
+
+  function renderDashboardControls() {
+    document.getElementById('dashboard-date').textContent = dateLabel(selectedDate, {
+      day: 'numeric', month: 'long'
+    });
+    document.getElementById('day-start-control').innerHTML = timePickerMarkup('dayStart', state.dayStart, 'Проснулась');
+    document.getElementById('day-end-control').innerHTML = timePickerMarkup('dayEnd', state.dayEnd, 'Начался ночной сон');
+  }
+
+  function dayBounds() {
+    const start = parseTime(state.dayStart);
+    const end = parseTime(state.dayEnd);
+    if (start === null || end === null) return null;
+    let span = end - start;
+    if (span <= 0) span += 24 * 60;
+    return { start, span };
+  }
+
+  function timelineSegments(bounds) {
+    const naps = state.sleeps
+      .filter((sleep) => parseTime(sleep.start) !== null)
+      .map((sleep) => {
+        const startClock = parseTime(sleep.start);
+        const start = (startClock - bounds.start + 1440) % 1440;
+        const end = start + durationMinutes(sleep);
+        return { start, end };
+      })
+      .filter((sleep) => sleep.end > 0 && sleep.start < bounds.span)
+      .sort((a, b) => a.start - b.start);
+
+    const segments = [];
+    let cursor = 0;
+    naps.forEach((nap) => {
+      const start = Math.max(cursor, nap.start, 0);
+      const end = Math.min(nap.end, bounds.span);
+      if (start > cursor) segments.push({ kind: 'awake', start: cursor, end: start });
+      if (end > start) segments.push({ kind: 'sleep', start, end });
+      cursor = Math.max(cursor, end);
+    });
+    if (cursor < bounds.span) segments.push({ kind: 'awake', start: cursor, end: bounds.span });
+    return segments;
+  }
+
+  function updateDashboard() {
+    const totalSleep = state.sleeps.reduce((sum, sleep) => sum + durationMinutes(sleep), 0);
+    document.getElementById('dashboard-sleep').textContent = formatDuration(totalSleep);
+    document.getElementById('dashboard-nap-count').textContent = String(state.sleeps.length);
+    const bounds = dayBounds();
+    const timeline = document.getElementById('day-timeline');
+    if (!bounds) {
+      document.getElementById('dashboard-awake').textContent = '—';
+      timeline.innerHTML = '<p class="timeline-prompt">Добавьте время пробуждения и начала ночного сна — и здесь появится весь ритм дня.</p>';
+      return;
+    }
+
+    const segments = timelineSegments(bounds);
+    const sleepInsideDay = segments
+      .filter((segment) => segment.kind === 'sleep')
+      .reduce((sum, segment) => sum + segment.end - segment.start, 0);
+    document.getElementById('dashboard-awake').textContent = formatDuration(Math.max(0, bounds.span - sleepInsideDay));
+    const endClock = (bounds.start + bounds.span) % 1440;
+    const middleClock = (bounds.start + Math.round(bounds.span / 2)) % 1440;
+    const clockText = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+    const blocks = segments.map((segment) => {
+      const duration = segment.end - segment.start;
+      const width = (duration / bounds.span) * 100;
+      const label = width >= 18 ? (segment.kind === 'sleep' ? 'Сон' : 'Бодрствует') : '';
+      return `<div class="timeline-segment is-${segment.kind}" style="width:${width}%" title="${segment.kind === 'sleep' ? 'Сон' : 'Бодрствование'} · ${formatDuration(duration)}">${label}</div>`;
+    }).join('');
+    timeline.innerHTML = `
+      <div class="timeline-axis"><span>${escapeHtml(state.dayStart)}</span><span>${clockText(middleClock)}</span><span>${clockText(endClock)}</span></div>
+      <div class="timeline-track" role="img" aria-label="Временная шкала сна и бодрствования">${blocks || '<div class="timeline-segment is-awake" style="width:100%">Бодрствует</div>'}</div>
+      <div class="timeline-legend"><span><i class="legend-swatch is-sleep"></i>Сон</span><span><i class="legend-swatch is-awake"></i>Бодрствование</span></div>`;
   }
 
   function currentTime() {
@@ -493,12 +648,13 @@
   function addSleep() {
     state.sleeps.push({
       id: `sleep-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      start: selectedDate === todayKey() ? currentTime() : '',
+      start: '',
       end: ''
     });
     markDayChanged();
     renderSleeps();
-    const last = sleepList.querySelector('.sleep-entry:last-child .sleep-start');
+    updateDashboard();
+    const last = sleepList.querySelector('.sleep-entry:last-child .time-hour');
     if (last && !last.value) last.focus();
   }
 
@@ -772,9 +928,28 @@
   });
 
   sleepList.addEventListener('change', (event) => {
-    if (!event.target.matches('.sleep-start, .sleep-end')) return;
-    const entry = event.target.closest('.sleep-entry');
-    if (entry) saveSleepChange(entry);
+    if (event.target.matches('.time-part')) updateTimeGroup(event.target.closest('.time-group'));
+  });
+
+  const dayStartControl = document.getElementById('day-start-control');
+  const dayEndControl = document.getElementById('day-end-control');
+  [dayStartControl, dayEndControl].forEach((control) => {
+    control.addEventListener('change', (event) => {
+      if (event.target.matches('.time-part')) updateTimeGroup(event.target.closest('.time-group'));
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    const clearButton = event.target.closest('.time-clear');
+    if (clearButton) clearTimeGroup(clearButton.closest('.time-group'));
+    const nowButton = event.target.closest('.time-now');
+    if (nowButton) {
+      const group = nowButton.closest('.time-group');
+      const now = currentTime().split(':');
+      group.querySelector('.time-hour').value = now[0];
+      group.querySelector('.time-minute').value = now[1];
+      updateTimeGroup(group);
+    }
   });
 
   sleepList.addEventListener('click', (event) => {
@@ -785,12 +960,14 @@
       state.sleeps = state.sleeps.filter((sleep) => sleep.id !== id);
       markDayChanged();
       renderSleeps();
+      updateDashboard();
     } else if (event.target.closest('.finish-sleep')) {
       const sleep = state.sleeps.find((item) => item.id === id);
       if (sleep) {
         sleep.end = currentTime();
         markDayChanged();
         renderSleeps();
+        updateDashboard();
       }
     }
   });
@@ -863,6 +1040,9 @@
     dateInput.max = todayKey();
     document.getElementById('next-day').disabled = selectedDate >= todayKey();
     renderHistory();
-    if (state.sleeps.some((sleep) => sleep.start && !sleep.end) && selectedDate === todayKey()) renderSleeps();
+    if (state.sleeps.some((sleep) => sleep.start && !sleep.end) && selectedDate === todayKey()) {
+      updateSleepStats();
+      updateDashboard();
+    }
   }, 60000);
 })();
