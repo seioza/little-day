@@ -105,13 +105,14 @@
   }
 
   function loadStore() {
-    const fresh = { version: 2, startDate: todayKey(), days: {}, variants: {} };
+    const fresh = { version: 2, startDate: todayKey(), days: {}, variants: {}, fullVariantLists: {} };
     try {
       const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
       if (parsed && parsed.version === 2) {
         fresh.startDate = parsed.startDate || fresh.startDate;
         fresh.days = parsed.days && typeof parsed.days === 'object' ? parsed.days : {};
         fresh.variants = parsed.variants && typeof parsed.variants === 'object' ? parsed.variants : {};
+        fresh.fullVariantLists = parsed.fullVariantLists && typeof parsed.fullVariantLists === 'object' ? parsed.fullVariantLists : {};
         fresh.settingsUpdatedAt = parsed.settingsUpdatedAt;
       }
     } catch (error) {
@@ -152,28 +153,69 @@
     return null;
   }
 
-  function getVariants(activityId) {
-    const saved = store.variants[activityId];
-    if (Array.isArray(saved) && saved.length) {
-      return saved.map((variant, index) => ({
+  function getBuiltInVariants(activityId) {
+    const variants = window.TEXT_VARIANTS && window.TEXT_VARIANTS[activityId];
+    if (Array.isArray(variants) && variants.length) {
+      return variants.map((variant, index) => ({
+        id: variant.id || `${activityId}-built-in-${index + 1}`,
         name: variant.name || `Вариант ${index + 1}`,
-        text: variant.text || ''
+        text: variant.text || '',
+        builtIn: true
       }));
     }
     const activity = activityById(activityId);
-    return [{ name: 'Основной текст', text: activity && Array.isArray(activity.poem) ? activity.poem.join('\n') : '' }];
+    return [{
+      id: `${activityId}-built-in-1`,
+      name: 'Основной текст',
+      text: activity && Array.isArray(activity.poem) ? activity.poem.join('\n') : '',
+      builtIn: true
+    }];
+  }
+
+  function getVariants(activityId) {
+    const builtIn = getBuiltInVariants(activityId);
+    const saved = store.variants[activityId];
+    if (!Array.isArray(saved) || !saved.length) return builtIn;
+    if (store.fullVariantLists && store.fullVariantLists[activityId]) {
+      return saved.map((variant, index) => ({
+        id: variant.id || `${activityId}-saved-${index + 1}`,
+        name: variant.name || `Вариант ${index + 1}`,
+        text: variant.text || '',
+        builtIn: Boolean(variant.builtIn)
+      }));
+    }
+
+    // Keep older user-edited texts, while adding the new built-in library once.
+    const used = new Set();
+    const merged = builtIn.map((variant) => {
+      const savedIndex = saved.findIndex((candidate, index) => !used.has(index) && (
+        (candidate.id && candidate.id === variant.id) ||
+        (candidate.name && candidate.name === variant.name) ||
+        (candidate.text && candidate.text === variant.text)
+      ));
+      if (savedIndex < 0) return variant;
+      used.add(savedIndex);
+      return { ...variant, ...saved[savedIndex], id: variant.id, builtIn: true };
+    });
+    saved.forEach((variant, index) => {
+      if (used.has(index)) return;
+      merged.push({
+        id: variant.id || `${activityId}-legacy-${index + 1}`,
+        name: variant.name || `Мой вариант ${index + 1}`,
+        text: variant.text || '',
+        builtIn: false
+      });
+    });
+    return merged;
   }
 
   function renderExtra(activity, record) {
     if (!activity.poem || !activity.poem.length) return '';
     const variants = getVariants(activity.id);
-    const selectedIndex = Math.min(Number(record.variantSelections[activity.id] || 0), variants.length - 1);
+    const selectedIndex = Math.max(0, Math.min(Number(record.variantSelections[activity.id] || 0), variants.length - 1));
     const selected = variants[selectedIndex] || variants[0];
     const text = escapeHtml(selected.text).replace(/\r?\n/g, '<br>');
-    const options = variants.map((variant, index) =>
-      `<option value="${index}" ${index === selectedIndex ? 'selected' : ''}>${escapeHtml(variant.name)}</option>`
-    ).join('');
-    const tools = `<div class="text-tools"><label class="sr-only" for="variant-${activity.id}">Выбрать вариант текста</label><select class="variant-select" id="variant-${activity.id}" data-activity-id="${activity.id}">${options}</select><button class="edit-text" type="button" data-activity-id="${activity.id}">Изменить</button></div>`;
+    const tools = `<div class="text-tools"><button class="next-variant" type="button" data-activity-id="${activity.id}" aria-label="Показать следующий вариант">${escapeHtml(activity.extraType === 'story' ? '↻ Другая история' : '↻ Ещё вариант')}</button><span class="variant-count" aria-live="polite">${selectedIndex + 1} из ${variants.length}</span><button class="edit-text" type="button" data-activity-id="${activity.id}">Изменить</button></div>`;
     if (activity.extraType === 'story') return `${tools}<div class="story"><p class="story-text">${text}</p></div>`;
     return `${tools}<div class="poem"><span class="quote" aria-hidden="true">“</span><p class="poem-text">${text}</p></div>`;
   }
@@ -306,9 +348,15 @@
     let monthDate = new Date(BIRTH_DATE.getFullYear(), BIRTH_DATE.getMonth() + months, BIRTH_DATE.getDate());
     if (now < monthDate) {
       months -= 1;
+      monthDate = new Date(BIRTH_DATE.getFullYear(), BIRTH_DATE.getMonth() + months, BIRTH_DATE.getDate());
     }
     if (months < 12) {
-      ageEl.textContent = `${Math.max(0, months)} ${pluralWord(Math.max(0, months), 'месяц', 'месяца', 'месяцев')}`;
+      const completedMonths = Math.max(0, months);
+      const days = Math.max(0, Math.round((now - monthDate) / 86400000));
+      const monthText = `${completedMonths} ${pluralWord(completedMonths, 'месяц', 'месяца', 'месяцев')}`;
+      ageEl.textContent = days
+        ? `${monthText} и ${days} ${pluralWord(days, 'день', 'дня', 'дней')}`
+        : monthText;
       return;
     }
 
@@ -683,7 +731,7 @@
     const select = document.getElementById('variant-choice');
     select.innerHTML = editorVariants.map((variant, index) => `<option value="${index}">${escapeHtml(variant.name || `Вариант ${index + 1}`)}</option>`).join('');
     select.value = String(editorVariantIndex);
-    document.getElementById('delete-variant').disabled = editorVariants.length <= 1;
+    document.getElementById('delete-variant').disabled = editorVariants.length <= 1 || Boolean(editorVariants[editorVariantIndex] && editorVariants[editorVariantIndex].builtIn);
   }
 
   function fillEditorFields() {
@@ -697,7 +745,7 @@
     const name = document.getElementById('variant-name').value.trim();
     const text = document.getElementById('variant-text').value.trim();
     if (!name || !text) return false;
-    editorVariants[editorVariantIndex] = { name, text };
+    editorVariants[editorVariantIndex] = { ...editorVariants[editorVariantIndex], name, text };
     return true;
   }
 
@@ -714,6 +762,7 @@
       return;
     }
     store.variants[editorActivityId] = editorVariants;
+    store.fullVariantLists[editorActivityId] = true;
     state.variantSelections[editorActivityId] = editorVariantIndex;
     markDayChanged();
     saveSettings();
@@ -722,15 +771,20 @@
     showToast('Текст сохранён 🌿');
   }
 
-  function updateSelectedVariant(select) {
-    const id = select.dataset.activityId;
-    const index = Number(select.value);
+  function cycleVariant(button) {
+    const id = button.dataset.activityId;
+    const variants = getVariants(id);
+    if (variants.length < 2) return;
+    const current = Math.max(0, Math.min(Number(state.variantSelections[id] || 0), variants.length - 1));
+    const index = (current + 1) % variants.length;
     state.variantSelections[id] = index;
-    const article = select.closest('.activity');
-    const variant = getVariants(id)[index];
+    const article = button.closest('.activity');
+    const variant = variants[index];
     if (!variant || !article) return;
     const target = article.querySelector('.poem-text, .story-text');
     if (target) target.innerHTML = escapeHtml(variant.text).replace(/\r?\n/g, '<br>');
+    const counter = article.querySelector('.variant-count');
+    if (counter) counter.textContent = `${index + 1} из ${variants.length}`;
     markDayChanged();
   }
 
@@ -837,6 +891,9 @@
     const localSettingsDate = store.settingsUpdatedAt || new Date(0).toISOString();
     if (remoteSettings && Date.parse(localSettingsDate) <= Date.parse(remoteSettings.updatedAt || remoteSettingsDate || 0)) {
       store.variants = remoteSettings.variants || {};
+      store.fullVariantLists = remoteSettings.fullVariantLists && typeof remoteSettings.fullVariantLists === 'object'
+        ? remoteSettings.fullVariantLists
+        : {};
       store.settingsUpdatedAt = remoteSettings.updatedAt || remoteSettingsDate;
     } else if (Object.keys(store.variants).length) {
       await writeCloudSettings(true);
@@ -890,7 +947,11 @@
 
   async function writeCloudSettings(quiet) {
     if (!supabaseClient || !currentUser) return false;
-    const payload = { variants: store.variants, updatedAt: store.settingsUpdatedAt || new Date().toISOString() };
+    const payload = {
+      variants: store.variants,
+      fullVariantLists: store.fullVariantLists || {},
+      updatedAt: store.settingsUpdatedAt || new Date().toISOString()
+    };
     const { error } = await supabaseClient.from('family_settings').upsert({ id: 'shared', payload }, { onConflict: 'id' });
     if (error) {
       if (!quiet) setSyncText('Не получилось синхронизировать тексты');
@@ -926,12 +987,10 @@
   panelsEl.addEventListener('click', (event) => {
     const check = event.target.closest('.check');
     if (check) return toggleCheck(check);
+    const next = event.target.closest('.next-variant');
+    if (next) return cycleVariant(next);
     const edit = event.target.closest('.edit-text');
     if (edit) openEditor(edit.dataset.activityId);
-  });
-
-  panelsEl.addEventListener('change', (event) => {
-    if (event.target.matches('.variant-select')) updateSelectedVariant(event.target);
   });
 
   sleepList.addEventListener('change', (event) => {
@@ -1002,13 +1061,19 @@
     }
     editorVariantIndex = Number(event.target.value);
     fillEditorFields();
+    document.getElementById('delete-variant').disabled = editorVariants.length <= 1 || Boolean(editorVariants[editorVariantIndex] && editorVariants[editorVariantIndex].builtIn);
   });
   document.getElementById('add-variant').addEventListener('click', () => {
     if (!commitEditorFields()) {
       showToast('Сначала заполните название и текст текущего варианта.');
       return;
     }
-    editorVariants.push({ name: `Вариант ${editorVariants.length + 1}`, text: '' });
+    editorVariants.push({
+      id: `${editorActivityId}-custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: `Мой вариант ${editorVariants.length + 1}`,
+      text: '',
+      builtIn: false
+    });
     editorVariantIndex = editorVariants.length - 1;
     renderEditorOptions();
     fillEditorFields();
@@ -1016,6 +1081,10 @@
   });
   document.getElementById('delete-variant').addEventListener('click', () => {
     if (editorVariants.length <= 1) return;
+    if (editorVariants[editorVariantIndex].builtIn) {
+      showToast('Встроенный вариант можно изменить; удаляются только ваши варианты.');
+      return;
+    }
     editorVariants.splice(editorVariantIndex, 1);
     editorVariantIndex = Math.max(0, editorVariantIndex - 1);
     renderEditorOptions();
